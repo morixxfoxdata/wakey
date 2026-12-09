@@ -51,32 +51,35 @@ pub fn has_sudo_rule() -> bool {
         .is_ok_and(|s| s.success())
 }
 
+/// The login name of the real user (not taken from $USER, which callers control).
+fn current_user() -> Option<String> {
+    let out = Command::new("/usr/bin/id").arg("-un").output().ok()?;
+    let user = String::from_utf8(out.stdout).ok()?.trim().to_string();
+    let safe = !user.is_empty()
+        && user.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c));
+    safe.then_some(user)
+}
+
 /// Installs a sudoers rule limited to the two disablesleep commands.
-/// Asks once for the admin password. The rule is syntax-checked first.
+/// Asks once for the admin password.
+///
+/// The rule file is written, checked and installed entirely inside the root
+/// shell, in a root-only temp dir. Writing it as the user first would let
+/// another process of the user swap its contents between the check and the
+/// install, and so gain full root.
 pub fn install_sudo_rule() -> bool {
-    let Ok(user) = std::env::var("USER") else { return false };
-    if user.is_empty() || !user.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c)) {
-        return false;
-    }
-    let rule = format!(
-        "{user} ALL=(root) NOPASSWD: {PMSET} -a disablesleep 0, {PMSET} -a disablesleep 1\n"
-    );
-    let tmp = std::env::temp_dir().join(format!("wakey-sudoers-{}", std::process::id()));
-    if std::fs::write(&tmp, rule).is_err() {
-        return false;
-    }
-    let tmp_s = tmp.display().to_string();
-    if tmp_s.contains(['\'', '"', '\\']) {
-        return false;
-    }
+    let Some(user) = current_user() else { return false };
+    let rule = format!("{user} ALL=(root) NOPASSWD: {PMSET} -a disablesleep 0, {PMSET} -a disablesleep 1");
     let script = format!(
-        "do shell script \"/usr/sbin/visudo -cf '{tmp_s}' && \
-         /usr/bin/install -m 0440 -o root -g wheel '{tmp_s}' {SUDOERS}\" \
+        "do shell script \"umask 077; d=$(/usr/bin/mktemp -d) || exit 1; \
+         /usr/bin/printf '%s\\\\n' '{rule}' > $d/rule && \
+         /usr/sbin/visudo -cf $d/rule && \
+         /usr/bin/install -m 0440 -o root -g wheel $d/rule {SUDOERS}; \
+         rc=$?; /bin/rm -f $d/rule; /bin/rmdir $d; exit $rc\" \
          with administrator privileges \
          with prompt \"Wakey: Touch IDで切り替えられるよう、初回だけ設定します\""
     );
     let _ = Command::new("/usr/bin/osascript").args(["-e", &script]).status();
-    let _ = std::fs::remove_file(&tmp);
     has_sudo_rule()
 }
 
