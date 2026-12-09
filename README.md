@@ -1,83 +1,110 @@
 # Wakey
 
-蓋を閉じてもMacを動かし続けるための、Rust製メニューバー常駐アプリ。
+English | [日本語](README.ja.md)
 
-- バイナリ約900KB、待機時CPU 0%、メモリ約13MB
-- 蓋閉じモード（`pmset -a disablesleep 1`）をメニューバーから開始・停止
-  - 無期限／1・2・4・8時間のタイマーで自動的にオフ（戻し忘れ防止）
-  - バッテリー20%以下で自動解除
-  - 終了時にもオフに戻す
-  - 起動時に既にオンなら、その状態を引き継いで表示
-- 蓋閉じモード中は放置によるスリープも起きない。画面の消灯はシステム設定に従う
+Keep your Mac running with the lid closed — from the menu bar, with Touch ID.
 
-普通のスリープ防止（蓋を開けたまま放置）は、システム設定か `caffeinate` で足りるため持たない。
+Close the lid and your build, download, or server keeps going. No external
+display, no Terminal commands to remember, and it turns itself off when you
+are done.
 
-## インストール
+- **One click on, auto off.** Run it indefinitely or for 1, 2, 4 or 8 hours.
+- **Battery guard.** Switches off when the battery drops to 20%.
+- **Never left on by mistake.** Quitting Wakey turns the mode off too.
+- **Touch ID.** Confirm with your fingerprint instead of typing a password.
+- **Tiny.** About 1 MB, 0% CPU while idle, Apple silicon and Intel.
 
-[Releases](https://github.com/morixxfoxdata/wakey/releases) から `Wakey-<version>.dmg` をダウンロードし、`Wakey.app` を Applications にドラッグ。
-ダウンロードの検証方法は [SECURITY.md](SECURITY.md) を参照。
+## Install
 
-## ビルド
+1. Download `Wakey-<version>.dmg` from
+   [Releases](https://github.com/morixxfoxdata/wakey/releases/latest).
+2. Open it and drag **Wakey** into **Applications**.
+3. Launch Wakey. An eye icon appears in the menu bar.
 
-```sh
-./scripts/bundle.sh          # dist/Wakey.app ができる
-cp -R dist/Wakey.app /Applications/
-```
+Requires macOS 13 or later. Wakey is signed and notarized by Apple, so it
+opens without warnings. To check your download, see [SECURITY.md](SECURITY.md).
 
-## 配布用 DMG
+To start Wakey at login: **System Settings → General → Login Items → +** and
+pick Wakey.
 
-```sh
-./scripts/dmg.sh             # dist/Wakey-<version>.dmg
-```
+## How to use
 
-- Apple silicon と Intel のユニバーサルバイナリ
-- キーチェーンの「Developer ID Application」証明書で署名（Hardened Runtime + タイムスタンプ）
-- DMG の中身は `Wakey.app` と `Applications` へのショートカット
-- バージョンは `Cargo.toml` の `version`、バンドルIDは環境変数 `BUNDLE_ID`（既定 `local.wakey`）
+Click the eye icon in the menu bar.
 
-### 公証（notarization）
+| Menu item | What it does |
+|---|---|
+| 蓋閉じモードを開始 (Start lid-closed mode) | Choose 無期限 (no limit), 1時間 (1 hour), 2時間, 4時間 or 8時間 |
+| 停止 (Stop) | Let the Mac sleep normally again |
+| バッテリー20%以下で自動解除 (Auto-off at 20% battery) | On by default |
+| Touch IDを使えるようにする… (Set up Touch ID…) | One-time setup, see below |
+| 終了 (Quit) | Turns the mode off, then quits |
 
-公証しないと、ダウンロードした他のMacでは Gatekeeper に開くのを止められる。
-初回だけ App 用パスワード（appleid.apple.com で発行）を登録する:
+> The menu is currently in Japanese. The English in parentheses is what each
+> item means.
 
-```sh
-xcrun notarytool store-credentials wakey-notary \
-  --apple-id <Apple ID> --team-id <Team ID> --password <App用パスワード>
-```
+While the mode is on, the eye is open, and the menu bar shows the time left
+(for example `45m` or `1:30`).
 
-以後は次で、署名・公証・stapleまで通しで行う:
+### Touch ID
 
-```sh
-NOTARY_PROFILE=wakey-notary ./scripts/dmg.sh
-```
+Without setup, macOS asks for your administrator password each time you turn
+the mode on. To use Touch ID instead, choose **Touch IDを使えるようにする…**
+once and enter your password. From then on, turning the mode on asks for
+Touch ID. Turning it off never asks.
 
-## Touch ID
+This setup adds a small system rule that lets Wakey change this one setting.
+[What exactly it allows](SECURITY.md#what-the-sudoers-rule-allows).
 
-メニューの「Touch IDを使えるようにする…」を一度押すと、管理者パスワードを1回だけ聞かれ、
-次の1行だけの sudoers ルールが `/etc/sudoers.d/wakey` に入る（`visudo -c` で検査してから配置）。
+## Good to know
 
-```
-<ユーザー名> ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1
-```
+- **Heat and battery.** Your Mac keeps running in a bag, too. Use a timer and
+  keep the battery guard on when you carry it.
+- **The screen still turns off** after the time set in System Settings. Only
+  the Mac itself stays awake.
+- **Just want the Mac awake with the lid open?** You don't need Wakey: use
+  System Settings, or run `caffeinate` in Terminal.
 
-以後、オンにするときは Touch ID（失敗時はログインパスワード）で認証する。
-オフにする操作（停止・タイマー切れ・バッテリー低下・終了）は認証なしで即座に行う。
+## Troubleshooting
 
-- 設定前は、オンにするたびに管理者パスワードのダイアログが出る
-- 許可されるのは上の2つのコマンドだけ。`pmset` のほかの操作には使えない
-- Touch ID はアプリ側の確認。同じユーザーで動く他のプログラムは、認証なしでこの2コマンドを実行できる
-- 元に戻すには `sudo rm /etc/sudoers.d/wakey`
-
-## ログイン時に起動
-
-システム設定 → 一般 → ログイン項目 に `Wakey.app` を追加。
-
-## テスト
+**The Mac still sleeps when I close the lid.** Open the menu and check that it
+says オン (on). You can also run:
 
 ```sh
-cargo test --release
+pmset -g | grep SleepDisabled
 ```
 
-## ライセンス
+`1` means the mode is on, `0` means off.
 
-MIT
+**Wakey crashed or was force-quit while the mode was on.** The mode stays on.
+Start Wakey again — it shows the mode as on, and you can stop it from the menu.
+Or run `sudo pmset -a disablesleep 0`.
+
+## Uninstall
+
+1. Quit Wakey from its menu (this turns the mode off).
+2. Delete Wakey from Applications.
+3. If you set up Touch ID, remove its rule:
+
+   ```sh
+   sudo rm /etc/sudoers.d/wakey
+   ```
+
+## Build from source
+
+```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+SIGN_ID=- ./scripts/bundle.sh
+open dist/Wakey.app
+```
+
+Needs Rust and Xcode Command Line Tools. Apps you build yourself are signed
+locally and run only on your Mac. Official releases are signed and notarized by
+the maintainer.
+
+## Security
+
+Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
