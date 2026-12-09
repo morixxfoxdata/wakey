@@ -2,6 +2,9 @@
 name = "wakey"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+description = "Menu bar app that keeps your Mac awake with the lid closed"
+repository = "https://github.com/morixxfoxdata/wakey"
 
 [dependencies]
 block2 = "0.6.2"

@@ -12,6 +12,11 @@
 
 普通のスリープ防止（蓋を開けたまま放置）は、システム設定か `caffeinate` で足りるため持たない。
 
+## インストール
+
+[Releases](https://github.com/morixxfoxdata/wakey/releases) から `Wakey-<version>.dmg` をダウンロードし、`Wakey.app` を Applications にドラッグ。
+ダウンロードの検証方法は [SECURITY.md](SECURITY.md) を参照。
+
 ## ビルド
 
 ```sh
@@ -72,3 +77,7 @@ NOTARY_PROFILE=wakey-notary ./scripts/dmg.sh
 ```sh
 cargo test --release
 ```
+
+## ライセンス
+
+MIT
