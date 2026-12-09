@@ -14,6 +14,7 @@
 ## 開発
 
 ```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin   # 初回のみ
 cargo test --release
 ./scripts/bundle.sh && open dist/Wakey.app
 ```
@@ -65,3 +66,8 @@ App用パスワードは appleid.apple.com で発行する。
 - Releaseはimmutable（公開後に添付ファイルを変更できない）。間違えたら新しいバージョンで出し直す
 - Secret scanning + Push protection、Dependabot、非公開の脆弱性報告がオン
 - Actionsは GitHub 公式アクションのみ許可、トークンは読み取り専用
+
+## README のスクリーンショット
+
+`docs/images/menu-off.png` と `menu-on.png` は実機のメニューを撮影し、アイコンとメニュー以外を無地の背景に差し替えたもの。
+メニューの文言やアイコンを変えたら撮り直す。

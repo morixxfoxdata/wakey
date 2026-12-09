@@ -1,110 +1,60 @@
-# Wakey
+<h1 align="center">Wakey</h1>
 
-English | [日本語](README.ja.md)
+<p align="center">
+  Keep your Mac running with the lid closed — from the menu bar, with Touch ID.
+</p>
 
-Keep your Mac running with the lid closed — from the menu bar, with Touch ID.
+<p align="center">
+  <a href="https://github.com/morixxfoxdata/wakey/releases/latest"><b>Download</b></a>
+  ·
+  English | <a href="README.ja.md">日本語</a>
+</p>
 
-Close the lid and your build, download, or server keeps going. No external
-display, no Terminal commands to remember, and it turns itself off when you
-are done.
+<p align="center">
+  <img src="docs/images/menu-off.png" width="300" alt="Wakey menu while off">
+  <img src="docs/images/menu-on.png" width="300" alt="Wakey menu while on, 1:30 left">
+</p>
 
-- **One click on, auto off.** Run it indefinitely or for 1, 2, 4 or 8 hours.
-- **Battery guard.** Switches off when the battery drops to 20%.
-- **Never left on by mistake.** Quitting Wakey turns the mode off too.
-- **Touch ID.** Confirm with your fingerprint instead of typing a password.
-- **Tiny.** About 1 MB, 0% CPU while idle, Apple silicon and Intel.
+Close the lid and your build, download or server keeps going. It turns itself
+off when the timer ends, when the battery drops to 20%, or when you quit.
 
 ## Install
 
 1. Download `Wakey-<version>.dmg` from
    [Releases](https://github.com/morixxfoxdata/wakey/releases/latest).
-2. Open it and drag **Wakey** into **Applications**.
-3. Launch Wakey. An eye icon appears in the menu bar.
+2. Drag **Wakey** into **Applications** and open it.
 
-Requires macOS 13 or later. Wakey is signed and notarized by Apple, so it
-opens without warnings. To check your download, see [SECURITY.md](SECURITY.md).
+macOS 13 or later, Apple silicon or Intel. Signed and notarized by Apple.
 
-To start Wakey at login: **System Settings → General → Login Items → +** and
-pick Wakey.
+## Use
 
-## How to use
+Click the eye in the menu bar. The menu is in Japanese for now:
 
-Click the eye icon in the menu bar.
-
-| Menu item | What it does |
+| Menu | Meaning |
 |---|---|
-| 蓋閉じモードを開始 (Start lid-closed mode) | Choose 無期限 (no limit), 1時間 (1 hour), 2時間, 4時間 or 8時間 |
-| 停止 (Stop) | Let the Mac sleep normally again |
-| バッテリー20%以下で自動解除 (Auto-off at 20% battery) | On by default |
-| Touch IDを使えるようにする… (Set up Touch ID…) | One-time setup, see below |
-| 終了 (Quit) | Turns the mode off, then quits |
+| 蓋閉じモードを開始 | Start lid-closed mode: no limit, or 1 / 2 / 4 / 8 hours |
+| 停止 | Stop |
+| バッテリー20%以下で自動解除 | Auto-off at 20% battery |
+| Touch IDを使えるようにする… | Set up Touch ID |
+| 終了 | Quit (also turns the mode off) |
 
-> The menu is currently in Japanese. The English in parentheses is what each
-> item means.
+While on, the eye opens and the time left shows next to it.
 
-While the mode is on, the eye is open, and the menu bar shows the time left
-(for example `45m` or `1:30`).
+**Touch ID:** choose **Touch IDを使えるようにする…** once and enter your
+password. After that, turning the mode on asks for Touch ID instead of your
+password. ([What this setup changes](SECURITY.md#what-the-sudoers-rule-allows))
 
-### Touch ID
-
-Without setup, macOS asks for your administrator password each time you turn
-the mode on. To use Touch ID instead, choose **Touch IDを使えるようにする…**
-once and enter your password. From then on, turning the mode on asks for
-Touch ID. Turning it off never asks.
-
-This setup adds a small system rule that lets Wakey change this one setting.
-[What exactly it allows](SECURITY.md#what-the-sudoers-rule-allows).
-
-## Good to know
-
-- **Heat and battery.** Your Mac keeps running in a bag, too. Use a timer and
-  keep the battery guard on when you carry it.
-- **The screen still turns off** after the time set in System Settings. Only
-  the Mac itself stays awake.
-- **Just want the Mac awake with the lid open?** You don't need Wakey: use
-  System Settings, or run `caffeinate` in Terminal.
-
-## Troubleshooting
-
-**The Mac still sleeps when I close the lid.** Open the menu and check that it
-says オン (on). You can also run:
-
-```sh
-pmset -g | grep SleepDisabled
-```
-
-`1` means the mode is on, `0` means off.
-
-**Wakey crashed or was force-quit while the mode was on.** The mode stays on.
-Start Wakey again — it shows the mode as on, and you can stop it from the menu.
-Or run `sudo pmset -a disablesleep 0`.
+> [!NOTE]
+> Your Mac keeps running in a bag too, so it can get warm. Use a timer when you
+> carry it. The screen still turns off as usual.
 
 ## Uninstall
 
-1. Quit Wakey from its menu (this turns the mode off).
-2. Delete Wakey from Applications.
-3. If you set up Touch ID, remove its rule:
+Quit Wakey from its menu and delete it from Applications. If you set up
+Touch ID, also run `sudo rm /etc/sudoers.d/wakey`.
 
-   ```sh
-   sudo rm /etc/sudoers.d/wakey
-   ```
+If Wakey ever quits unexpectedly while on, open it again and choose 停止.
 
-## Build from source
+---
 
-```sh
-rustup target add aarch64-apple-darwin x86_64-apple-darwin
-SIGN_ID=- ./scripts/bundle.sh
-open dist/Wakey.app
-```
-
-Needs Rust and Xcode Command Line Tools. Apps you build yourself are signed
-locally and run only on your Mac. Official releases are signed and notarized by
-the maintainer.
-
-## Security
-
-Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
-
-## License
-
-[MIT](LICENSE)
+[Security](SECURITY.md) · [MIT License](LICENSE)
